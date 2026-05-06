@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Tic Tac Toe</title>
+</head>
+
+<body style="margin:0; font-family:Segoe UI; text-align:center;
+background:linear-gradient(135deg,#141e30,#243b55); color:white;">
+
+<h1>🎮 Tic Tac Toe</h1>
+
+<div>
+    <button onclick="setMode('friend')" style="padding:10px;border-radius:8px;">👥 Friend</button>
+    <button onclick="setMode('computer')" style="padding:10px;border-radius:8px;">🤖 Computer</button>
+</div>
+
+<h3>
+X: <span id="xScore">0</span> |
+O: <span id="oScore">0</span> |
+Draw: <span id="drawScore">0</span>
+</h3>
+
+<button onclick="resetScores()" style="padding:8px;border-radius:8px;background:red;color:white;">
+Reset Score
+</button>
+
+<div id="board" style="
+display:grid;
+grid-template-columns:repeat(3,100px);
+gap:10px;
+justify-content:center;
+margin-top:20px;">
+</div>
+
+<h3 id="status">Select mode</h3>
+
+<script>
+let board = ["","","","","","","","",""];
+let currentPlayer = "X";
+let gameActive = false;
+let mode = "";
+
+let scores = {X:0, O:0, draw:0};
+
+function setMode(m){
+    mode = m;
+    resetGame();
+    gameActive = true;
+    document.getElementById("status").innerText = "Player X Turn";
+}
+
+function createBoard(){
+    let b = document.getElementById("board");
+    b.innerHTML = "";
+    board.forEach((cell,i)=>{
+        let div = document.createElement("div");
+        div.innerText = cell;
+        div.onclick = ()=>clickCell(i);
+        div.style.cssText = `
+            width:100px;height:100px;
+            background:white;
+            color:${cell==="X"?"red":"blue"};
+            font-size:40px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            border-radius:10px;
+            cursor:pointer;
+        `;
+        b.appendChild(div);
+    });
+}
+
+function clickCell(i){
+    if(!gameActive || board[i]!="") return;
+
+    board[i]=currentPlayer;
+    createBoard();
+
+    if(checkWin()){
+        document.getElementById("status").innerText = currentPlayer+" Wins!";
+        scores[currentPlayer]++;
+        updateScore();
+        gameActive=false;
+        return;
+    }
+
+    if(!board.includes("")){
+        document.getElementById("status").innerText="Draw!";
+        scores.draw++;
+        updateScore();
+        gameActive=false;
+        return;
+    }
+
+    currentPlayer = currentPlayer==="X"?"O":"X";
+
+    if(mode==="computer" && currentPlayer==="O"){
+        setTimeout(computerMove,500);
+    }else{
+        document.getElementById("status").innerText = "Player "+currentPlayer+" Turn";
+    }
+}
+
+function computerMove(){
+    let empty = board.map((v,i)=>v==""?i:null).filter(v=>v!=null);
+    let move = empty[Math.floor(Math.random()*empty.length)];
+    board[move]="O";
+    createBoard();
+
+    if(checkWin()){
+        document.getElementById("status").innerText="Computer Wins!";
+        scores.O++;
+        updateScore();
+        gameActive=false;
+        return;
+    }
+
+    if(!board.includes("")){
+        document.getElementById("status").innerText="Draw!";
+        scores.draw++;
+        updateScore();
+        gameActive=false;
+        return;
+    }
+
+    currentPlayer="X";
+    document.getElementById("status").innerText="Player X Turn";
+}
+
+function checkWin(){
+    let w = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+    ];
+    return w.some(p=>p.every(i=>board[i]===currentPlayer));
+}
+
+function updateScore(){
+    document.getElementById("xScore").innerText=scores.X;
+    document.getElementById("oScore").innerText=scores.O;
+    document.getElementById("drawScore").innerText=scores.draw;
+}
+
+function resetGame(){
+    board=["","","","","","","","",""];
+    currentPlayer="X";
+    createBoard();
+}
+
+function resetScores(){
+    scores={X:0,O:0,draw:0};
+    updateScore();
+}
+
+createBoard();
+</script>
+
+</body>
+</html>
